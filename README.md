@@ -1,96 +1,155 @@
- 
-# Flask App with MySQL Docker Setup
+# Two-Tier Flask & MySQL Application | Docker, Kubernetes, Jenkins CI/CD
 
-This is a simple Flask app that interacts with a MySQL database. The app allows users to submit messages, which are then stored in the database and displayed on the frontend.
+## Overview
+
+This project demonstrates deployment of a production-style two-tier application using Flask and MySQL with Docker containerization, Kubernetes orchestration, and Jenkins CI/CD automation.
+
+The application allows users to submit messages via a web interface, which are stored and retrieved from a MySQL database.
+
+This project highlights real-world DevOps practices including containerization, orchestration, persistent storage, and automated deployment workflows.
+
+---
+
+## Architecture
+
+**Frontend & Backend:** Flask (Python)  
+**Database:** MySQL  
+**Containerization:** Docker  
+**Orchestration:** Kubernetes  
+**CI/CD:** Jenkins  
+
+**Flow:**
+
+```
+User → Flask Application → MySQL Database
+```
+
+---
+
+## Key Features
+
+- ✅ Two-tier application architecture
+- ✅ Docker containerization with multi-stage builds
+- ✅ Kubernetes deployment with Persistent Volume and Persistent Volume Claim
+- ✅ MySQL persistent storage configuration
+- ✅ Jenkins CI/CD pipeline for automated build and deployment
+- ✅ Production-style deployment configuration
+- ✅ Service discovery and networking
+- ✅ ConfigMaps and Secrets management
+
+---
 
 ## Prerequisites
 
-Before you begin, make sure you have the following installed:
+Before you begin, ensure you have installed:
 
-- Docker
-- Git (optional, for cloning the repository)
+- Docker & Docker Compose
+- Kubernetes (kubectl, minikube, or cloud-based cluster)
+- Jenkins (for CI/CD pipeline execution)
+- Git
 
-## Setup
+---
 
-1. Clone this repository (if you haven't already):
+## Building Your Own Docker Image
 
-   ```bash
-   git clone https://github.com/your-username/your-repo-name.git
-   ```
+This project is ready for you to build and use with your own Docker image! 
 
-2. Navigate to the project directory:
+**See [BUILD.md](BUILD.md) for complete instructions on:**
+- Building the Docker image locally
+- Pushing to Docker Hub or your registry
+- Updating Kubernetes manifests with your image
 
-   ```bash
-   cd your-repo-name
-   ```
+**Quick Start:**
+```bash
+# Build the image
+docker build -t <your-username>/flaskapp:latest .
 
-3. Create a `.env` file in the project directory to store your MySQL environment variables:
+# Push to Docker Hub
+docker push <your-username>/flaskapp:latest
 
-   ```bash
-   touch .env
-   ```
+# Update k8s manifests and deploy
+kubectl apply -f k8s/
+```
 
-4. Open the `.env` file and add your MySQL configuration:
+---
 
-   ```
-   MYSQL_HOST=mysql
-   MYSQL_USER=your_username
-   MYSQL_PASSWORD=your_password
-   MYSQL_DB=your_database
-   ```
+## Running the Application using Docker Compose
 
-## Usage
+### Build and Start Containers
 
-1. Start the containers using Docker Compose:
+```bash
+docker-compose up -d --build
+```
 
-   ```bash
-   docker-compose up --build
-   ```
+### Access Application
 
-2. Access the Flask app in your web browser:
+```
+http://localhost:5000
+```
 
-   - Frontend: http://localhost
-   - Backend: http://localhost:5000
-
-3. Create the `messages` table in your MySQL database:
-
-   - Use a MySQL client or tool (e.g., phpMyAdmin) to execute the following SQL commands:
-   
-     ```sql
-     CREATE TABLE messages (
-         id INT AUTO_INCREMENT PRIMARY KEY,
-         message TEXT
-     );
-     ```
-
-4. Interact with the app:
-
-   - Visit http://localhost to see the frontend. You can submit new messages using the form.
-   - Visit http://localhost:5000/insert_sql to insert a message directly into the `messages` table via an SQL query.
-
-## Cleaning Up
-
-To stop and remove the Docker containers, press `Ctrl+C` in the terminal where the containers are running, or use the following command:
+### Stop Containers
 
 ```bash
 docker-compose down
 ```
 
-## To run this two-tier application using  without docker-compose
+---
 
-- First create a docker image from Dockerfile
+## Kubernetes Deployment
+
+### Apply MySQL Resources
+
 ```bash
-docker build -t flaskapp .
+kubectl apply -f k8s/mysql-pv.yml
+kubectl apply -f k8s/mysql-pvc.yml
+kubectl apply -f k8s/mysql-deployment.yml
+kubectl apply -f k8s/mysql-svc.yml
 ```
 
-- Now, make sure that you have created a network using following command
+### Deploy Flask Application
+
+```bash
+kubectl apply -f k8s/two-tier-app-deployment.yml
+kubectl apply -f k8s/two-tier-app-svc.yml
+```
+
+### Verify Deployment
+
+```bash
+kubectl get pods
+kubectl get svc
+kubectl get pvc
+kubectl get pv
+```
+
+### Access Application on Kubernetes
+
+```bash
+# Port forward to Flask service
+kubectl port-forward svc/two-tier-app-svc 5000:5000
+
+# Access application
+http://localhost:5000
+```
+
+---
+
+## Running Without Docker Compose (Manual Docker Networking)
+
+### Create Docker Network
+
 ```bash
 docker network create twotier
 ```
 
-- Attach both the containers in the same network, so that they can communicate with each other
+### Build Flask Image
 
-i) MySQL container 
+```bash
+docker build -t flaskapp .
+```
+
+### Start MySQL Container
+
 ```bash
 docker run -d \
     --name mysql \
@@ -100,9 +159,10 @@ docker run -d \
     -e MYSQL_ROOT_PASSWORD=admin \
     -p 3306:3306 \
     mysql:5.7
-
 ```
-ii) Backend container
+
+### Start Flask Application Container
+
 ```bash
 docker run -d \
     --name flaskapp \
@@ -113,18 +173,113 @@ docker run -d \
     -e MYSQL_DB=mydb \
     -p 5000:5000 \
     flaskapp:latest
+```
+
+---
+
+## CI/CD Pipeline
+
+Jenkins pipeline automates:
+
+- Docker image build
+- Container deployment
+- Kubernetes deployment
+- Artifact management
+
+**Pipeline Configuration:** See [Jenkinsfile](Jenkinsfile)
+
+---
+
+## Project Structure
 
 ```
+.
+├── docker-compose.yml              # Docker Compose orchestration
+├── Dockerfile                       # Flask application container
+├── Dockerfile-multistage           # Multi-stage optimized build
+├── Jenkinsfile                     # CI/CD pipeline configuration
+├── Makefile                        # Build automation
+├── requirements.txt                # Python dependencies
+├── message.sql                     # Database initialization
+├── k8s/                            # Kubernetes manifests
+│   ├── mysql-deployment.yml
+│   ├── mysql-pv.yml
+│   ├── mysql-pvc.yml
+│   ├── mysql-svc.yml
+│   ├── two-tier-app-deployment.yml
+│   ├── two-tier-app-pod.yml
+│   └── two-tier-app-svc.yml
+├── eks-manifests/                  # EKS-specific manifests
+│   ├── mysql-configmap.yml
+│   ├── mysql-deployment.yml
+│   ├── mysql-secrets.yml
+│   ├── mysql-svc.yml
+│   ├── two-tier-app-deployment.yml
+│   └── two-tier-app-svc.yml
+└── templates/                      # Flask application files
+    ├── app.py
+    └── index.html
+```
+
+---
+
+## Technologies Used
+
+- **Python** - Flask web framework
+- **MySQL** - Relational database
+- **Docker** - Containerization platform
+- **Kubernetes** - Container orchestration
+- **Jenkins** - CI/CD automation
+- **HTML/CSS** - Frontend styling
+
+---
+
+## DevOps Concepts Demonstrated
+
+- Containerization and image optimization
+- Kubernetes orchestration and service discovery
+- Persistent storage management
+- CI/CD pipeline automation
+- Infrastructure-as-Code (IaC)
+- Secret and ConfigMap management
+- Multi-environment deployments (Docker Compose, Kubernetes, EKS)
+- Production deployment workflow
+
+---
+
+## Best Practices Implemented
+
+- Multi-stage Docker builds for optimized image size
+- Health checks for container and Kubernetes liveness/readiness probes
+- Persistent volumes for stateful data
+- Service-to-service communication via DNS
+- Secrets management for sensitive data
+- Scalable and reproducible deployments
+- Clear separation of environments (development, staging, production)
+
+---
 
 ## Notes
 
-- Make sure to replace placeholders (e.g., `your_username`, `your_password`, `your_database`) with your actual MySQL configuration.
+- Replace placeholder values (usernames, passwords, hosts) with actual configuration
+- Ensure proper RBAC and network policies in production Kubernetes clusters
+- Implement proper secret management solutions (HashiCorp Vault, AWS Secrets Manager, etc.)
+- Monitor and log container/pod activities using ELK stack, Prometheus, or similar
+- Use private Docker registries for production deployments
 
-- This is a basic setup for demonstration purposes. In a production environment, you should follow best practices for security and performance.
+---
 
-- Be cautious when executing SQL queries directly. Validate and sanitize user inputs to prevent vulnerabilities like SQL injection.
+## Author
 
-- If you encounter issues, check Docker logs and error messages for troubleshooting.
+**Muhammad Taha Azhar**  
+DevOps & Cloud Engineer  
+GitHub: [@ChaudharyTaha142](https://github.com/ChaudharyTaha142)
+
+---
+
+## License
+
+This project is open source and available for educational and commercial use.
 
 ```
 

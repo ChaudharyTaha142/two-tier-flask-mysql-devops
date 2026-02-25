@@ -7,7 +7,7 @@ pipeline{
         stage("Code Clone"){
             steps{
                script{
-                   clone("https://github.com/LondheShubham153/two-tier-flask-app.git", "master")
+                   clone("<YOUR_GITHUB_REPO_URL>", "main")  // Replace with your GitHub repository URL
                }
             }
         }
@@ -33,7 +33,8 @@ pipeline{
         stage("Push to Docker Hub"){
             steps{
                 script{
-                    docker_push("dockerHubCreds","two-tier-flask-app")
+                    docker_push("dockerHubCreds","<YOUR_DOCKER_USERNAME>/flaskapp")  // Replace with your Docker Hub username
+                }
                 }  
             }
         }
@@ -47,18 +48,18 @@ pipeline{
 post{
         success{
             script{
-                emailext from: 'mentor@trainwithshubham.com',
-                to: 'mentor@trainwithshubham.com',
-                body: 'Build success for Demo CICD App',
-                subject: 'Build success for Demo CICD App'
+                emailext from: '<YOUR_EMAIL@gmail.com>',  // Replace with your email
+                to: '<YOUR_EMAIL@gmail.com>',  // Replace with notification email
+                body: 'Build success for Two-Tier Flask App',
+                subject: 'Build success for Two-Tier Flask App'
             }
         }
         failure{
             script{
-                emailext from: 'mentor@trainwithshubham.com',
-                to: 'mentor@trainwithshubham.com',
-                body: 'Build Failed for Demo CICD App',
-                subject: 'Build Failed for Demo CICD App'
+                emailext from: '<YOUR_EMAIL@gmail.com>',  // Replace with your email
+                to: '<YOUR_EMAIL@gmail.com>',  // Replace with notification email
+                body: 'Build Failed for Two-Tier Flask App',
+                subject: 'Build Failed for Two-Tier Flask App'
             }
         }
     }
